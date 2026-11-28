@@ -567,7 +567,10 @@ pub async fn analytics_view(
         .await
         .map_err(ApiError::internal)?;
 
+    let analytics_json = serde_json::to_string(&summary).unwrap_or_else(|_| "{}".to_string());
+
     let site = portfolio::Site::load(&state.db).await;
+    let head_extra = r#"<link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/27.1.48/dist/ej2.min.css"><script src="https://cdn.syncfusion.com/ej2/27.1.48/dist/ej2.min.js"></script>"#.to_string();
     let body = render(
         ADMIN_ANALYTICS,
         &json!({
@@ -584,7 +587,9 @@ pub async fn analytics_view(
             "browsers": summary.browsers,
             "viewports": summary.viewports,
             "trend": summary.trend,
+            "calendar": summary.calendar,
             "recent": summary.recent,
+            "analytics_json": analytics_json,
         }),
     );
 
@@ -593,7 +598,8 @@ pub async fn analytics_view(
         "Device and audience telemetry.",
         "/analytics",
     )
-    .noindex();
+    .noindex()
+    .head(head_extra);
     Ok(Html(render_admin_page(&site, page, &state, body)).into_response())
 }
 

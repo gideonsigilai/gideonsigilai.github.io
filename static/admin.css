@@ -464,6 +464,10 @@ a.admin-item:hover {
   margin-bottom: 1.5rem;
 }
 
+.analytics-card--wide {
+  grid-column: 1 / -1;
+}
+
 .analytics-card {
   background: var(--surface);
   border: 1px solid var(--line);

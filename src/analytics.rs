@@ -29,6 +29,11 @@ pub struct DayTrend {
     #[sqlx(default)]
     pub height_px: i64,
 }
+#[derive(Debug, Clone, Serialize)]
+pub struct CalendarDay {
+    pub date: String,
+    pub count: i64,
+}
 
 #[derive(Debug, Clone, Serialize, sqlx::FromRow)]
 pub struct RecentPageview {
@@ -57,6 +62,7 @@ pub struct AnalyticsSummary {
     pub browsers: Vec<CountItem>,
     pub viewports: Vec<CountItem>,
     pub trend: Vec<DayTrend>,
+    pub calendar: Vec<CalendarDay>,
     pub recent: Vec<RecentPageview>,
 }
 
@@ -316,6 +322,30 @@ pub async fn get_analytics_summary(db: &SqlitePool) -> Result<AnalyticsSummary, 
         });
     }
 
+    // Daily counts for the calendar heatmap (last 90 days).
+    let ninety_days_ago = (chrono::Utc::now() - chrono::Duration::days(89))
+        .format("%Y-%m-%d")
+        .to_string();
+    let raw_calendar: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT substr(created_at, 1, 10) as day, COUNT(*) as count
+         FROM pageviews
+         WHERE substr(created_at, 1, 10) >= ?1
+         GROUP BY day",
+    )
+    .bind(&ninety_days_ago)
+    .fetch_all(db)
+    .await
+    .unwrap_or_default();
+    let mut cal_map: std::collections::HashMap<String, i64> =
+        raw_calendar.into_iter().collect();
+    let mut calendar: Vec<CalendarDay> = Vec::new();
+    for i in (0..90).rev() {
+        let date = (chrono::Utc::now() - chrono::Duration::days(i))
+            .format("%Y-%m-%d")
+            .to_string();
+        let count = cal_map.remove(&date).unwrap_or(0);
+        calendar.push(CalendarDay { date, count });
+    }
     let raw_recent: Vec<(String, String, String, String, String, String)> = sqlx::query_as(
         "SELECT path, device_type, os, browser, viewport, created_at
          FROM pageviews
@@ -383,6 +413,7 @@ pub async fn get_analytics_summary(db: &SqlitePool) -> Result<AnalyticsSummary, 
         browsers,
         viewports,
         trend,
+        calendar,
         recent,
     })
 }

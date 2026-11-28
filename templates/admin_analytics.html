@@ -33,27 +33,20 @@
   </div>
 
   <div class="analytics-grid">
+    <div class="analytics-card analytics-card--wide">
+      <div class="card-head">
+        <h2>Visits & Visitors</h2>
+        <span class="muted small">Last 10 days</span>
+      </div>
+      <div id="trendChart" style="height:320px;"></div>
+    </div>
+
     <div class="analytics-card">
       <div class="card-head">
         <h2>Device Types</h2>
         <span class="muted small">Mobile, Tablet, Desktop</span>
       </div>
-      <div class="bar-chart">
-        {{#devices}}
-        <div class="bar-row">
-          <div class="bar-info">
-            <span class="bar-name">{{label}}</span>
-            <span class="bar-count">{{count}} <span class="muted">({{percentage}}%)</span></span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width: {{percentage}}%"></div>
-          </div>
-        </div>
-        {{/devices}}
-        {{^devices}}
-        <p class="muted small">No visits recorded yet. Open the portfolio to send the first beacon.</p>
-        {{/devices}}
-      </div>
+      <div id="deviceChart" style="height:300px;"></div>
     </div>
 
     <div class="analytics-card">
@@ -61,22 +54,7 @@
         <h2>Operating Systems</h2>
         <span class="muted small">Visitor platforms</span>
       </div>
-      <div class="bar-chart">
-        {{#os_list}}
-        <div class="bar-row">
-          <div class="bar-info">
-            <span class="bar-name">{{label}}</span>
-            <span class="bar-count">{{count}} <span class="muted">({{percentage}}%)</span></span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill bar-fill--alt" style="width: {{percentage}}%"></div>
-          </div>
-        </div>
-        {{/os_list}}
-        {{^os_list}}
-        <p class="muted small">No visits recorded yet.</p>
-        {{/os_list}}
-      </div>
+      <div id="osChart" style="height:300px;"></div>
     </div>
 
     <div class="analytics-card">
@@ -84,64 +62,24 @@
         <h2>Browsers</h2>
         <span class="muted small">Client software</span>
       </div>
-      <div class="bar-chart">
-        {{#browsers}}
-        <div class="bar-row">
-          <div class="bar-info">
-            <span class="bar-name">{{label}}</span>
-            <span class="bar-count">{{count}} <span class="muted">({{percentage}}%)</span></span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill bar-fill--teal" style="width: {{percentage}}%"></div>
-          </div>
-        </div>
-        {{/browsers}}
-        {{^browsers}}
-        <p class="muted small">No visits recorded yet.</p>
-        {{/browsers}}
-      </div>
+      <div id="browserChart" style="height:300px;"></div>
     </div>
 
     <div class="analytics-card">
       <div class="card-head">
-        <h2>Common Viewports</h2>
+        <h2>Viewports</h2>
         <span class="muted small">Screen resolutions</span>
       </div>
-      <div class="bar-chart">
-        {{#viewports}}
-        <div class="bar-row">
-          <div class="bar-info">
-            <span class="bar-name mono">{{label}}</span>
-            <span class="bar-count">{{count}} <span class="muted">({{percentage}}%)</span></span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width: {{percentage}}%"></div>
-          </div>
-        </div>
-        {{/viewports}}
-        {{^viewports}}
-        <p class="muted small">No viewport data recorded yet.</p>
-        {{/viewports}}
-      </div>
+      <div id="viewportChart" style="height:300px;"></div>
     </div>
   </div>
 
-  <div class="analytics-card analytics-trend-card">
+  <div class="analytics-card analytics-calendar-card">
     <div class="card-head">
-      <h2>Activity Trend (Last 10 Days)</h2>
-      <span class="muted small">Daily pageviews</span>
+      <h2>Visit Calendar</h2>
+      <span class="muted small">Daily visits, last 90 days</span>
     </div>
-    <div class="trend-chart">
-      {{#trend}}
-      <div class="trend-col">
-        <span class="trend-val">{{views}}</span>
-        <div class="trend-bar-wrap">
-          <div class="trend-bar" style="height: {{height_px}}px"></div>
-        </div>
-        <span class="trend-day">{{day}}</span>
-      </div>
-      {{/trend}}
-    </div>
+    <div id="calendarHeatmap" style="height:260px; overflow-x:auto;"></div>
   </div>
 
   <div class="analytics-card">
@@ -182,3 +120,137 @@
     </div>
   </div>
 </section>
+
+<script id="analytics-data" type="application/json">{{{analytics_json}}}</script>
+<script>
+(function () {
+  var data = {};
+  try {
+    var el = document.getElementById('analytics-data');
+    data = el ? JSON.parse(el.textContent || '{}') : {};
+  } catch (e) { data = {}; }
+
+  function init() {
+    if (typeof ej === 'undefined' || !ej.charts || !ej.heatmap) {
+      setTimeout(init, 80);
+      return;
+    }
+
+    // Trend line chart
+    var trend = (data.trend || []).map(function (d) {
+      return { day: d.day, views: d.views || 0, visitors: d.visitors || 0 };
+    });
+    var trendChart = new ej.charts.Chart({
+      primaryXAxis: { valueType: 'Category', title: 'Day' },
+      primaryYAxis: { title: 'Count' },
+      series: [
+        { dataSource: trend, xName: 'day', yName: 'views', name: 'Visits', type: 'Line', width: 2, marker: { visible: true } },
+        { dataSource: trend, xName: 'day', yName: 'visitors', name: 'Visitors', type: 'Line', width: 2, marker: { visible: true } }
+      ],
+      legendSettings: { visible: true, position: 'Top' },
+      tooltip: { enable: true, shared: true }
+    });
+    trendChart.appendTo('#trendChart');
+
+    // Device pie
+    var devices = (data.devices || []).map(function (d) { return { x: d.label, y: d.count || 0 }; });
+    if (devices.length) {
+      var deviceChart = new ej.charts.AccumulationChart({
+        series: [{ dataSource: devices, xName: 'x', yName: 'y', type: 'Pie', dataLabel: { visible: true, name: 'x', position: 'Outside' } }],
+        legendSettings: { visible: true, position: 'Bottom' },
+        tooltip: { enable: true }
+      });
+      deviceChart.appendTo('#deviceChart');
+    }
+
+    // OS column
+    var os = (data.os_list || []).map(function (d) { return { x: d.label, y: d.count || 0 }; });
+    var osChart = new ej.charts.Chart({
+      primaryXAxis: { valueType: 'Category', title: 'OS' },
+      primaryYAxis: { title: 'Visits' },
+      series: [{ dataSource: os, xName: 'x', yName: 'y', type: 'Column', name: 'Visits', cornerRadius: { topLeft: 4, topRight: 4 } }],
+      tooltip: { enable: true },
+      legendSettings: { visible: false }
+    });
+    osChart.appendTo('#osChart');
+
+    // Browsers column
+    var browsers = (data.browsers || []).map(function (d) { return { x: d.label, y: d.count || 0 }; });
+    var browserChart = new ej.charts.Chart({
+      primaryXAxis: { valueType: 'Category', title: 'Browser' },
+      primaryYAxis: { title: 'Visits' },
+      series: [{ dataSource: browsers, xName: 'x', yName: 'y', type: 'Column', name: 'Visits', cornerRadius: { topLeft: 4, topRight: 4 } }],
+      tooltip: { enable: true },
+      legendSettings: { visible: false }
+    });
+    browserChart.appendTo('#browserChart');
+
+    // Viewports column
+    var viewports = (data.viewports || []).map(function (d) { return { x: d.label, y: d.count || 0 }; });
+    var viewportChart = new ej.charts.Chart({
+      primaryXAxis: { valueType: 'Category', title: 'Viewport' },
+      primaryYAxis: { title: 'Visits' },
+      series: [{ dataSource: viewports, xName: 'x', yName: 'y', type: 'Column', name: 'Visits', cornerRadius: { topLeft: 4, topRight: 4 } }],
+      tooltip: { enable: true },
+      legendSettings: { visible: false }
+    });
+    viewportChart.appendTo('#viewportChart');
+
+    // Calendar heatmap (last 90 days)
+    var cal = data.calendar || [];
+    if (cal.length) {
+      var countMap = {};
+      cal.forEach(function (d) { countMap[d.date] = d.count || 0; });
+
+      var first = new Date(cal[0].date + 'T00:00:00');
+      var start = new Date(first);
+      start.setDate(start.getDate() - start.getDay()); // Sunday
+
+      var lastDate = new Date(cal[cal.length - 1].date + 'T00:00:00');
+      var last = new Date(lastDate);
+      last.setDate(last.getDate() + (6 - last.getDay())); // Saturday
+
+      var totalDays = Math.round((last - start) / (24 * 3600 * 1000)) + 1;
+      var weeks = Math.ceil(totalDays / 7);
+      var matrix = [];
+      for (var r = 0; r < 7; r++) { matrix[r] = new Array(weeks).fill(0); }
+      var weekLabels = new Array(weeks).fill('');
+
+      var d = new Date(start);
+      while (d <= last) {
+        var iso = d.toISOString().slice(0, 10);
+        var cnt = countMap[iso];
+        if (cnt === undefined) cnt = 0;
+        var dow = d.getDay();
+        var wi = Math.floor((d - start) / (7 * 24 * 3600 * 1000));
+        matrix[dow][wi] = cnt;
+        if (dow === 0) {
+          weekLabels[wi] = (d.getMonth() + 1) + '/' + d.getDate();
+        }
+        d.setDate(d.getDate() + 1);
+      }
+
+      var heatMap = new ej.heatmap.HeatMap({
+        title: '',
+        xAxis: { labels: weekLabels, textStyle: { size: '10px' } },
+        yAxis: { labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
+        dataSource: matrix,
+        cellSettings: { showLabel: false, border: { width: 1, color: '#ffffff' } },
+        paletteSettings: {
+          palette: [{ value: 0, color: '#ebedf0' }, { value: 1, color: '#9be9a8' }, { value: 5, color: '#40c463' }, { value: 10, color: '#30a14e' }, { value: 20, color: '#216e39' }],
+          type: 'Gradient'
+        },
+        legendSettings: { visible: true, position: 'Bottom' },
+        tooltipSettings: { fill: '#111' }
+      });
+      heatMap.appendTo('#calendarHeatmap');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
