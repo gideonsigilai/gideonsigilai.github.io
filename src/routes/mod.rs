@@ -164,6 +164,10 @@ pub fn site(state: AppState) -> Router {
                 .route("/feed.xml", get(pages::rss))
                 .route("/sitemap.xml", get(pages::sitemap))
                 .route("/robots.txt", get(pages::robots))
+                .route(
+                    "/google6cb641effae10b86.html",
+                    get(pages::google_verification),
+                )
                 .route("/manifest.webmanifest", get(pages::manifest))
                 .route("/images/gideon-sigilai.png", get(images::social))
                 .route("/images/creator.webp", get(images::creator))

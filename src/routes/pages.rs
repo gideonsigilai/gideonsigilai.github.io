@@ -760,6 +760,16 @@ pub async fn robots(State(state): State<AppState>) -> Response {
         .into_response()
 }
 
+/// Google Search Console ownership proof, served at the public domain root.
+pub async fn google_verification() -> Response {
+    (
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+        include_str!("../../frontend/public/google6cb641effae10b86.html"),
+    )
+        .into_response()
+}
+
 pub async fn manifest(State(state): State<AppState>) -> Response {
     let site = Site::load(&state.db).await;
     let manifest = json!({
