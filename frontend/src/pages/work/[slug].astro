@@ -13,6 +13,7 @@ const res = await apiFetch(`/api/projects/${slug}`);
 const project = res.project;
 const projectImage = await imageUrl(project.image ? project.image : `${API_BASE}/images/work/${project.slug}.svg`);
 const others = res.others || [];
+const showcaseImage = await imageUrl('/images/plant_doc_showcase.png');
 const site = await apiFetch('/api/site');
 const initials = site.profile.name.split(' ').map((w: string) => w[0]).join('').slice(0,2).toUpperCase();
 import { socialsHtml as renderSocials } from '../../lib/socials';
@@ -40,6 +41,28 @@ const link = project.link;
       <a href="/#work">Work</a><span aria-hidden="true">/</span>
       <span aria-current="page">{project.name}</span>
     </nav>
+    {slug === 'plant-disease-detector' && (
+      <section class="sales-hero" aria-labelledby="sales-heading">
+        <div class="sales-copy">
+          <p class="eyebrow">OnlyFarms · Plant health in your pocket</p>
+          <h2 id="sales-heading">Know what&rsquo;s wrong before it spreads.</h2>
+          <p class="sales-lead">Point your phone at a leaf. OnlyFarms identifies the disease on your device — no upload, no waiting, and no signal required.</p>
+          <div class="sales-actions">
+            <a class="btn btn--lime" href={link.href} target="_blank" rel="noopener noreferrer">Get it on Google Play ↗</a>
+            <a class="btn btn--ghost" href="/work/plant-disease-detector/privacy-policy">Privacy policy</a>
+          </div>
+          <ul class="sales-proof" aria-label="Product highlights">
+            <li><strong>38</strong><span>crop classes</span></li>
+            <li><strong>0</strong><span>images uploaded</span></li>
+            <li><strong>2</strong><span>published datasets</span></li>
+          </ul>
+        </div>
+        <figure class="sales-shot">
+          <img src={showcaseImage} width="1200" height="630" loading="eager" decoding="async" alt="OnlyFarms scan results shown on a phone in the field" />
+          <figcaption>Scan a leaf, get a next step — even offline.</figcaption>
+        </figure>
+      </section>
+    )}
     <header class="detail-hero">
       <p class="eyebrow">{project.category_label}</p>
       <h1>{project.name}{project.playstore && <> <a class="text-link" href={project.playstore_href} target="_blank" rel="noopener noreferrer">Google Play ↗</a></>}</h1>
@@ -108,4 +131,46 @@ const link = project.link;
       </aside>
     </div>
   </article>
+<style>
+  .sales-hero {
+    margin: 1rem 0 3.25rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 84% 8%, rgba(212, 251, 116, 0.14), transparent 48%),
+      var(--surface);
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(240px, 0.9fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+  }
+  .sales-copy h2 {
+    font: 500 clamp(2.1rem, 5vw, 3.6rem)/1.05 var(--font-serif);
+    letter-spacing: -0.03em;
+    margin: 0.25rem 0 1rem;
+    max-width: 18ch;
+  }
+  .sales-lead { color: var(--muted); max-width: 48ch; font-size: 1.05rem; line-height: 1.6; margin: 0; }
+  .sales-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 2rem; }
+  .sales-proof {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 1.25rem 0 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .sales-proof li { display: flex; flex-direction: column; gap: 0.2rem; }
+  .sales-proof strong { font: 500 1.8rem/1 var(--font-serif); color: var(--accent); }
+  .sales-proof span { font-size: 0.78rem; color: var(--muted); }
+  .sales-shot { margin: 0; }
+  .sales-shot img { width: 100%; display: block; border-radius: 8px; border: 1px solid var(--line); }
+  .sales-shot figcaption { color: var(--muted); font-size: 0.78rem; margin-top: 0.6rem; text-align: center; }
+  @media (max-width: 760px) {
+    .sales-hero { grid-template-columns: 1fr; }
+    .sales-proof { gap: 0.75rem; }
+  }
+</style>
 </Layout>

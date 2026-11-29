@@ -1,0 +1,145 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { API_BASE, apiFetch } from '../../../lib/api';
+import { socialsHtml as renderSocials } from '../../../lib/socials';
+
+const site = await apiFetch('/api/site');
+const initials = site.profile.name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+const socialsHtml = renderSocials(site.socials || []);
+const nav = [
+  { href: '/', label: 'Home', short: 'Home' },
+  { href: '/#work', label: 'Work', short: 'Work', active: true },
+  { href: '/writing', label: 'Writing', short: 'Writing' },
+  { href: '/#contact', label: 'Contact', short: 'Contact', contact: true },
+];
+const canonical = Astro.site
+  ? new URL('/work/plant-disease-detector/privacy-policy', Astro.site).href
+  : '/work/plant-disease-detector/privacy-policy';
+---
+<Layout
+  title="Privacy Policy — OnlyFarms"
+  description="How OnlyFarms collects, uses, and protects information when you use the app."
+  canonical={canonical}
+  apiBase={API_BASE}
+  siteName={site.profile.name}
+  initials={initials}
+  jobTitle={site.profile.job_title}
+  location={site.profile.location}
+  nav={nav}
+  socials={socialsHtml}
+  year={new Date().getFullYear()}
+>
+  <article class="wrap policy">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span>
+      <a href="/#work">Work</a><span aria-hidden="true">/</span>
+      <a href="/work/plant-disease-detector">Plant Disease Detector</a><span aria-hidden="true">/</span>
+      <span aria-current="page">Privacy policy</span>
+    </nav>
+    <header class="policy-head">
+      <p class="eyebrow">OnlyFarms / Legal</p>
+      <h1>Privacy Policy for OnlyFarms</h1>
+      <p class="updated">Last Updated: April 17, 2026</p>
+      <p class="intro">This Privacy Policy describes how OnlyFarms ("we," "our," or "us") collects, uses, and shares information when you use our mobile application (the "App").</p>
+      <a class="btn btn--lime btn--sm" href="/work/plant-disease-detector">Back to the app</a>
+    </header>
+
+    <div class="policy-body">
+      <section>
+        <h2>1. Information We Collect</h2>
+        <h3>1.1 Information You Provide</h3>
+        <ul>
+          <li><strong>Scan Data</strong>: When you use the App to scan plants or crops, we process the images you capture or upload from your gallery.</li>
+          <li><strong>User Profile</strong>: If you provide a username or profile information within the App, it is stored locally on your device.</li>
+        </ul>
+        <h3>1.2 Information Collected Automatically</h3>
+        <ul>
+          <li><strong>App Usage Information</strong>: We may collect information about how you interact with the App, such as the features you use and the frequency of your scans.</li>
+          <li><strong>Device Information</strong>: We may collect information about your mobile device, including the hardware model, operating system version, and unique device identifiers.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>2. How We Use Information</h2>
+        <p>We use the collected information for the following purposes:</p>
+        <ul>
+          <li><strong>Core Functionality</strong>: To analyze plant images and provide diagnostic results using on-device machine learning.</li>
+          <li><strong>Improving Services</strong>: To enhance our AI models and user experience based on aggregated, anonymous usage patterns.</li>
+          <li><strong>Notifications</strong>: To send you reminders or tips regarding plant care (if enabled).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Data Processing and Storage</h2>
+        <ul>
+          <li><strong>On-Device Analysis</strong>: OnlyFarms utilizes on-device machine learning (TFLite) to analyze images. This means that your plant images are processed directly on your device and are not automatically uploaded to our servers for analysis.</li>
+          <li><strong>Local Storage</strong>: Your scan history and application settings are stored locally on your device using <code>get_storage</code> and <code>sqflite</code>. You can clear this data at any time through the App's settings.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Third-Party Services</h2>
+        <p>The App may include third-party services that collect information:</p>
+        <ul>
+          <li><strong>Google AdMob</strong>: We use Google AdMob to display advertisements. Google may collect and use your advertising ID (AAID on Android, IDFA on iOS) to personalize ads. You can manage these settings through your device's privacy controls.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>5. Permissions</h2>
+        <p>To function correctly, the App requires the following permissions:</p>
+        <ul>
+          <li><strong>Camera</strong>: To capture images of plants for analysis.</li>
+          <li><strong>Storage/Gallery</strong>: To select and analyze existing plant images.</li>
+          <li><strong>Notifications</strong>: To provide timely plant care alerts.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>6. Data Security</h2>
+        <p>We implement reasonable security measures to protect your information. However, please be aware that no method of electronic storage or transmission over the internet is 100% secure.</p>
+      </section>
+
+      <section>
+        <h2>7. Children's Privacy</h2>
+        <p>Our App is not intended for children under the age of 13. We do not knowingly collect personal information from children. If we become aware that we have collected such information, we will take steps to delete it.</p>
+      </section>
+
+      <section>
+        <h2>8. Your Choices</h2>
+        <ul>
+          <li><strong>Access and Delete</strong>: You can view and delete your scan history directly within the App.</li>
+          <li><strong>Permissions</strong>: You can revoke App permissions (Camera, Storage, Notifications) at any time through your device's system settings.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>9. Changes to This Policy</h2>
+        <p>We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date.</p>
+      </section>
+
+      <section>
+        <h2>10. Contact Us</h2>
+        <p>If you have any questions or suggestions about our Privacy Policy, do not hesitate to contact us at:</p>
+        <p><strong>Support Email</strong>: <a href="mailto:gideon.sigilai3000@gmail.com">gideon.sigilai3000@gmail.com</a><br><strong>Developer</strong>: SaweApps</p>
+      </section>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .policy { padding-bottom: 5rem; }
+  .policy-head { margin: 2rem 0 3rem; }
+  .policy-head h1 { font: 500 clamp(2.4rem, 6vw, 4.25rem)/1.05 var(--font-serif); letter-spacing: -0.04em; margin: 0.5rem 0 1rem; }
+  .updated { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.5rem; }
+  .intro { color: var(--muted); max-width: 60ch; line-height: 1.65; margin: 0 0 1.75rem; }
+  .policy-body { max-width: 72ch; }
+  .policy-body section { padding: 1.75rem 0; border-top: 1px solid var(--line); }
+  .policy-body h2 { font: 500 1.6rem/1.2 var(--font-serif); margin: 0 0 1rem; color: var(--accent); }
+  .policy-body h3 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
+  .policy-body p, .policy-body li { line-height: 1.7; color: var(--muted); }
+  .policy-body ul { padding-left: 1.25rem; }
+  .policy-body li { margin: 0.5rem 0; }
+  .policy-body code { font-size: 0.9em; padding: 0.1em 0.35em; border: 1px solid var(--line); border-radius: 4px; }
+  .policy-body a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+</style>
